@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カサンドラ専門家ハニーのぷちアドバイス｜ミニコーチング</title>
+    <style>
+        :root {
+            --primary-color: #ff8c42; /* 元気が出るオレンジ */
+            --secondary-color: #ffe0b2; /* 優しい薄オレンジ */
+            --accent-color: #e65100; /* 引き締めオレンジ */
+            --text-color: #5d4037; /* 柔らかいブラウン */
+            --bg-color: #fffaf0; /* 温かみのあるアイボリー */
+            --card-bg: #ffffff;
+            --charge-color: #ffd700; /* チャージ率の黄色 */
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        /* ヘッダー */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(255, 140, 66, 0.15);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 1.6rem;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: #8d6e63;
+            margin: 0;
+        }
+
+        /* メインカード */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        /* 悩み選択エリア */
+        .worry-select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .worry-option {
+            display: none;
+        }
+
+        .worry-label {
+            display: block;
+            padding: 15px 20px;
+            background-color: #fff;
+            border: 2px solid var(--secondary-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            position: relative;
+            padding-left: 45px;
+        }
+
+        .worry-label::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .worry-option:checked + .worry-label {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+            border-color: var(--primary-color);
+            transform: scale(1.02);
+        }
+
+        .worry-option:checked + .worry-label::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+        }
+
+        /* アドバイスボタン */
+        .btn-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .coach-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .coach-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(230, 81, 0, 0.4);
+        }
+
+        /* アドバイス表示エリア */
+        #advice-area {
+            display: none; /* 初期状態は非表示 */
+            margin-top: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .advice-card {
+            background-color: #fff8e1; /* 薄い黄色 */
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .advice-card::before {
+            content: "💡 Honey's Advice";
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .advice-message {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .advice-action {
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            background-color: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        /* エナジーチャージ率メーター */
+        .energy-charge-container {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #dcb689;
+        }
+
+        .energy-label {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .energy-bar-bg {
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            height: 20px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .energy-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffeb3b, #ffc107, #ff9800);
+            border-radius: 15px;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .energy-value {
+            display: block;
+            margin-top: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: right;
+        }
+
+        /* リンクボタン */
+        .link-section {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background-color: #fff;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .link-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .link-btn.line {
+            background-color: #06C755;
+            color: white;
+            border: none;
+        }
+        .link-btn.line:hover {
+            background-color: #05b34c;
+        }
+
+        .icon {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <h1>カサンドラ専門家ハニーのぷちアドバイス</h1>
+        <p>日々のモヤモヤ、一人で抱えていませんか？<br>今の気持ちを選ぶだけで、あなたへのメッセージが届きます。</p>
+    </header>
+
+    <div class="card">
+        <h2>今のモヤモヤはどれに近いですか？</h2>
+        
+        <div class="worry-select-group">
+            <input type="radio" name="worry" id="worry1" class="worry-option" value="communication">
+            <label for="worry1" class="worry-label">話が通じなくて虚しい、イライラする</label>
+
+            <input type="radio" name="worry" id="worry2" class="worry-option" value="lonely">
+            <label for="worry2" class="worry-label">周りに理解者がいなくて孤独を感じる</label>
+
+            <input type="radio" name="worry" id="worry3" class="worry-option" value="self_blame">
+            <label for="worry3" class="worry-label">「私が悪いのかな」と自分を責めてしまう</label>
+
+            <input type="radio" name="worry" id="worry4" class="worry-option" value="future">
+            <label for="worry4" class="worry-label">この生活がずっと続くのかと不安になる</label>
+
+            <input type="radio" name="worry" id="worry5" class="worry-option" value="tired">
+            <label for="worry5" class="worry-label">とにかく疲れた、何もしたくない</label>
+        </div>
+
+        <div class="btn-area">
+            <button class="coach-btn" onclick="getAdvice()">ぷちアドバイスを受け取る</button>
+        </div>
+
+        <!-- アドバイス表示エリア -->
+        <div id="advice-area">
+            <div class="advice-card">
+                <div id="advice-message" class="advice-message">
+                    ここにメッセージが表示されます
+                </div>
+                <div id="advice-action" class="advice-action">
+                    ここにアクションが表示されます
+                </div>
+                <!-- エナジーチャージ率 -->
+                <div class="energy-charge-container">
+                    <span class="energy-label">💡 このアドバイスを実践すると...<br>予想エナジーチャージ率</span>
+                    <div class="energy-bar-bg">
+                        <div id="energy-bar" class="energy-bar"></div>
+                    </div>
+                    <span id="energy-value" class="energy-value">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- リンク集 -->
+    <div class="link-section">
+        <a href="https://lin.ee/8lkj54K" target="_blank" class="link-btn line">
+            <span class="icon">💬</span> ピアサポートハピネス倶楽部（LINE）
+        </a>
+        <a href="https://ameblo.jp/honey7893/" target="_blank" class="link-btn">
+            <span class="icon">📝</span> ハニーのブログを読む
+        </a>
+        <a href="https://a98ditre.autosns.app/line" target="_blank" class="link-btn">
+            <span class="icon">💎</span> ハニーサロンの詳細を見る
+        </a>
+    </div>
+</div>
+
+<script>
+    // アドバイスのデータベース
+    const adviceData = {
+        communication: {
+            message: "あなたは今まで、相手に分かってもらおうと必死に「期待」のボールを投げ続けてきたのではないでしょうか？<br><br>でも、相手がそれを受け取れないのは、あなたの投げ方が悪いからではありません。残念ながら、相手にはボールを受け取るための「グローブ」が備わっていないだけかもしれないのです。<br><br>「伝わらなくて当たり前」「違う星の人だから言葉が通じないのかも」という前提に立ってみてください。そう思うだけで、張り詰めていた心の糸が、ほんの少し緩むのを感じませんか？",
+            action: "✨ 今日のスモールステップ<br>今日は「どうせ伝わらないし」と諦めるのではなく、「今日は省エネモードでいこう」と決めてみましょう。<br>そして、浮いたエネルギーを使って、あなたの大好きなお茶やコーヒーを丁寧に淹れて、自分を労ってください。",
+            charge: 65
+        },
+        lonely: {
+            message: "外からは見えない「カサンドラの痛み」。家族がいるのに感じる孤独ほど、心を深くえぐるものはありませんよね。<br><br>でも、どうか忘れないでください。今この瞬間も、あなたと同じ空の下で、同じ痛みを抱えながら頑張っている仲間が必ずいます。あなたは決して一人ではありません。<br><br>あなたのその辛さは、あなたが愛情深い人であることの証明でもあります。まずは、そんな自分自身を認めてあげてください。",
+            action: "✨ 今日のスモールステップ<br>SNSやブログで「カサンドラ」と検索し、同じ悩みを持つ人の言葉を一つ読んでみてください。<br>そして、心の中で「私だけじゃないんだ」「よく頑張ってるね」と、その人と自分自身に声をかけてみてください。",
+            charge: 70
+        },
+        self_blame: {
+            message: "「私がもっとうまく立ち回れば…」「もっと優しく言えば…」そんな風に自分を責めていませんか？<br><br>断言します。うまくいかないのは、あなたの努力不足でも、愛情不足でもありません。これは単なる「脳の特性の違い」による、避けようのない事故のようなものなのです。<br><br>あなたは今まで十分に、これ以上ないほど頑張ってきました。もう自分を責めるのは終わりにしましょう。あなたは何も悪くないのですから。",
+            action: "✨ 今日のスモールステップ<br>鏡に向かって、あるいは心の中で、「私は悪くない」「私は十分よくやってる！」と3回唱えてみてください。<br>そして、自分で自分の肩を抱くようにハグして、その温かさを感じてあげてください。",
+            charge: 80
+        },
+        future: {
+            message: "終わりの見えないトンネルの中を、明かりもなく歩き続けているような不安…。その恐怖は計り知れないものだと思います。<br><br>でも、未来は今の積み重ねで少しずつ変わっていきます。「一生このまま」と考えるのではなく、「今日一日をどう心地よく過ごすか」だけに焦点を当ててみませんか？<br><br>遠い未来の不安よりも、今日一日の小さな幸せを積み重ねることが、結果的に未来を照らす光になります。",
+            action: "✨ 今日のスモールステップ<br>たった5分で構いません。完全に自分のためだけの時間を作ってください。<br>好きな音楽を聴く、空を見上げる、深呼吸をする。未来のためではなく、「今のあなた」が心地よいと感じることを一つだけやってみましょう。",
+            charge: 60
+        },
+        tired: {
+            message: "何もしたくない、動けない…。それはあなたが「怠けている」からではありません。心が緊急停止ボタンを押して、「充電が必要だよ！」と必死にサインを送っているのです。<br><br>車もガソリンがなければ走りません。今のあなたは、ガス欠のまま走り続けようとしている状態です。<br><br>今は何も考えず、心と体を休めることが、あなたにとって最優先の「仕事」です。休むことに罪悪感を持つ必要は全くありません。",
+            action: "✨ 今日のスモールステップ<br>今日の家事ややるべきことは、最低限の手抜きモードに切り替えましょう。<br>そして、いつもより30分早くお布団に入ってください。今日はもう店じまいです。自分を甘やかすことを許してあげましょう。",
+            charge: 90
+        }
+    };
+
+    function getAdvice() {
+        const selected = document.querySelector('input[name="worry"]:checked');
+        
+        if (!selected) {
+            alert("今の気持ちに近いものをひとつ選んでくださいね🍊");
+            return;
+        }
+
+        const key = selected.value;
+        const data = adviceData[key];
+
+        // アドバイスをセット
+        document.getElementById('advice-message').innerHTML = data.message;
+        document.getElementById('advice-action').innerHTML = data.action;
+
+        // 表示アニメーション
+        const adviceArea = document.getElementById('advice-area');
+        adviceArea.style.display = 'none'; // 一度消してアニメーションをリセット
+        
+        // バーをリセット
+        const bar = document.getElementById('energy-bar');
+        const val = document.getElementById('energy-value');
+        bar.style.width = '0%';
+        val.innerText = '0%';
+
+        setTimeout(() => {
+            adviceArea.style.display = 'block';
+            adviceArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // バーのアニメーション開始（少し遅らせて実行）
+            setTimeout(() => {
+                bar.style.width = data.charge + '%';
+                // 数値のカウントアップ演出（簡易版）
+                let currentVal = 0;
+                const interval = setInterval(() => {
+                    if (currentVal >= data.charge) {
+                        clearInterval(interval);
+                        val.innerText = data.charge + '% UP!';
+                    } else {
+                        currentVal++;
+                        val.innerText = currentVal + '%';
+                    }
+                }, 15); // スピード調整
+            }, 300);
+
+        }, 10);
+    }
+</script>
+
+</body>
+</html>
